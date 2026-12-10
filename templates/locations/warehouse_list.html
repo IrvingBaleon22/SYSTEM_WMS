@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Almacenes{% endblock %}
+
+{% block page_actions %}
+<a href="{% url 'locations:warehouse_create' %}" class="btn btn-primary">
+    <i class="bi bi-plus-circle"></i> Nuevo Almacén
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Nombre</th>
+                        <th>Ciudad</th>
+                        <th>Dirección</th>
+                        <th>Capacidad (m³)</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for warehouse in warehouses %}
+                    <tr>
+                        <td>{{ warehouse.code }}</td>
+                        <td>{{ warehouse.name }}{% if warehouse.is_default %} <span class="badge bg-primary">Default</span>{% endif %}</td>
+                        <td>{{ warehouse.city.name|default:"-" }}</td>
+                        <td>{{ warehouse.address }}</td>
+                        <td>{{ warehouse.capacity }}</td>
+                        <td>
+                            {% if warehouse.is_active %}
+                            <span class="badge bg-success">Activo</span>
+                            {% else %}
+                            <span class="badge bg-secondary">Inactivo</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'locations:warehouse_detail' warehouse.pk %}" class="btn btn-sm btn-info">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a href="{% url 'locations:warehouse_update' warehouse.pk %}" class="btn btn-sm btn-warning">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a href="{% url 'locations:warehouse_delete' warehouse.pk %}" class="btn btn-sm btn-danger">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted">No hay almacenes registrados</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

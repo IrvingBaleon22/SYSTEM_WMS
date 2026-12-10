@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Confirmar Eliminación{% endblock %}
+
+{% block page_actions %}
+<a href="{% url 'inventory:category_list' %}" class="btn btn-secondary">
+    <i class="bi bi-arrow-left"></i> Volver
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">Confirmar Eliminación</h5>
+    </div>
+    <div class="card-body">
+        <p>¿Está seguro de eliminar la categoría <strong>{{ object }}</strong>?</p>
+        <p class="text-danger">Esta acción no se puede deshacer.</p>
+        
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">
+                <i class="bi bi-trash"></i> Eliminar
+            </button>
+            <a href="{% url 'inventory:category_list' %}" class="btn btn-secondary">Cancelar</a>
+        </form>
+    </div>
+</div>
+{% endblock %}
+

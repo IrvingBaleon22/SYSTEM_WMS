@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+
+{% block title %}Reporte de Envíos - WMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="bi bi-truck"></i> Reporte de Envíos</h1>
+        <div>
+            <button class="btn btn-success" onclick="window.print()">
+                <i class="bi bi-printer"></i> Imprimir
+            </button>
+        </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Filtros</h5>
+        </div>
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-3">
+                    <label for="start_date" class="form-label">Fecha Inicio</label>
+                    <input type="date" class="form-control" id="start_date" name="start_date" 
+                           value="{{ request.GET.start_date }}">
+                </div>
+                <div class="col-md-3">
+                    <label for="end_date" class="form-label">Fecha Fin</label>
+                    <input type="date" class="form-control" id="end_date" name="end_date" 
+                           value="{{ request.GET.end_date }}">
+                </div>
+                <div class="col-md-3">
+                    <label for="carrier" class="form-label">Transportista</label>
+                    <select class="form-select" id="carrier" name="carrier">
+                        <option value="">Todos</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="status" class="form-label">Estado</label>
+                    <select class="form-select" id="status" name="status">
+                        <option value="">Todos</option>
+                        <option value="pending">Pendiente</option>
+                        <option value="in_transit">En Tránsito</option>
+                        <option value="delivered">Entregado</option>
+                        <option value="returned">Devuelto</option>
+                        <option value="cancelled">Cancelado</option>
+                    </select>
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-search"></i> Buscar
+                    </button>
+                    <a href="{% url 'reports:shipping_report' %}" class="btn btn-secondary">
+                        <i class="bi bi-arrow-counterclockwise"></i> Limpiar
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Resumen -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Total Envíos</h5>
+                    <h2>{{ total_shippings|default:0 }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Entregados</h5>
+                    <h2>{{ delivered_shippings|default:0 }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h5 class="card-title">En Tránsito</h5>
+                    <h2>{{ in_transit_shippings|default:0 }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Pendientes</h5>
+                    <h2>{{ pending_shippings|default:0 }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabla de Envíos -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Detalle de Envíos</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Número</th>
+                            <th>Orden de Venta</th>
+                            <th>Transportista</th>
+                            <th>Fecha de Envío</th>
+                            <th>Fecha de Entrega</th>
+                            <th>Estado</th>
+                            <th>Seguimiento</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for shipping in shippings %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'orders:shipping_detail' shipping.pk %}">
+                                    {{ shipping.shipping_number }}
+                                </a>
+                            </td>
+                            <td>{{ shipping.sales_order.order_number }}</td>
+                            <td>{{ shipping.carrier.name|default:"-" }}</td>
+                            <td>{{ shipping.ship_date|default:"-" }}</td>
+                            <td>{{ shipping.delivery_date|default:"-" }}</td>
+                            <td>
+                                <span class="badge bg-{% if shipping.status == 'delivered' %}success{% elif shipping.status == 'cancelled' %}danger{% elif shipping.status == 'in_transit' %}info{% elif shipping.status == 'returned' %}warning{% else %}secondary{% endif %}">
+                                    {{ shipping.get_status_display }}
+                                </span>
+                            </td>
+                            <td>{{ shipping.tracking_number|default:"-" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center">No hay envíos en el período seleccionado</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

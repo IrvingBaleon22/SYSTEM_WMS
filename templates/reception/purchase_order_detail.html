@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Detalle de Orden de Compra{% endblock %}
+
+{% block page_actions %}
+<a href="{% url 'reception:purchase_order_update' purchase_order.pk %}" class="btn btn-warning">
+    <i class="bi bi-pencil"></i> Editar
+</a>
+<a href="{% url 'reception:purchase_order_list' %}" class="btn btn-secondary">
+    <i class="bi bi-arrow-left"></i> Volver
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-3">
+            <div class="card-header">
+                <h5 class="mb-0">{{ purchase_order.order_number }}</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Proveedor:</strong> {{ purchase_order.supplier.name }}
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Estado:</strong>
+                        <span class="badge bg-{% if purchase_order.status == 'received' %}success{% elif purchase_order.status == 'cancelled' %}danger{% else %}secondary{% endif %}">
+                            {{ purchase_order.get_status_display }}
+                        </span>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Fecha Esperada:</strong> {{ purchase_order.expected_date|date:"d/m/Y" }}
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Total:</strong> S/ {{ purchase_order.total_amount|floatformat:2 }}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-12">
+                        <strong>Notas:</strong>
+                        <p>{{ purchase_order.notes|default:"Sin notas" }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Líneas de Orden</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Cantidad</th>
+                            <th>Precio Unit.</th>
+                            <th>Recibido</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for line in purchase_order.lines.all %}
+                        <tr>
+                            <td>{{ line.product.name }}</td>
+                            <td>{{ line.quantity }}</td>
+                            <td>S/ {{ line.unit_price|floatformat:2 }}</td>
+                            <td>{{ line.received_quantity }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted">No hay líneas</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

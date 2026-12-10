@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Roles - WMS{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item active">Seguridad</li>
+<li class="breadcrumb-item active">Roles</li>
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-6">
+        <h2><i class="bi bi-shield-lock"></i> Roles</h2>
+        <p class="text-muted">Gestión de roles y permisos del sistema</p>
+    </div>
+    <div class="col-md-6 text-end">
+        <a href="{% url 'security:role_create_defaults' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Crear Roles por Defecto
+        </a>
+    </div>
+
+<!-- Lista de Roles -->
+<div class="row">
+    {% for role in roles %}
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="bi bi-shield-fill-{{ role.name|default:'check' }}"></i>
+                    {{ role.get_name_display }}
+                </h5>
+                {% if role.is_active %}
+                <span class="badge bg-success">Activo</span>
+                {% else %}
+                <span class="badge bg-secondary">Inactivo</span>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                <p class="text-muted">{{ role.description|default:"Sin descripción" }}</p>
+                
+                <h6 class="mt-3">Permisos:</h6>
+                {% if role.permissions %}
+                <div class="d-flex flex-wrap gap-1">
+                    {% for module, perms in role.permissions.items %}
+                    <span class="badge bg-light text-dark">{{ module }}</span>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted small">Sin permisos definidos</p>
+                {% endif %}
+            </div>
+            <div class="card-footer">
+                <small class="text-muted">
+                    <i class="bi bi-clock"></i> Creado: {{ role.created_at|date:"d/m/Y" }}
+                </small>
+            </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <div class="empty-state">
+                    <div class="empty-state-icon"><i class="bi bi-shield-lock"></i></div>
+                    <h5>Sin roles</h5>
+                    <p class="text-muted">No hay roles configurados</p>
+                    <a href="{% url 'security:role_create_defaults' %}" class="btn btn-primary">
+                        <i class="bi bi-plus-circle"></i> Crear Roles por Defecto
+                    </a>
+                </div>
+        </div>
+    {% endfor %}
+</div>
+
+<!-- Información de Roles -->
+<div class="card mt-4">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-info-circle"></i> Información de Roles</h5>
+    </div>
+    <div class="card-body">
+        <table class="table table-sm">
+            <thead>
+                <tr>
+                    <th>Rol</th>
+                    <th>Descripción</th>
+                    <th>Módulos con Acceso</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Administrador</strong></td>
+                    <td>Acceso completo al sistema</td>
+                    <td>Todos los módulos</td>
+                </tr>
+                <tr>
+                    <td><strong>Gerente</strong></td>
+                    <td>Gestión de operaciones</td>
+                    <td>Inventario, Órdenes, Recepciones, Reportes</td>
+                </tr>
+                <tr>
+                    <td><strong>Operario de Almacén</strong></td>
+                    <td>Operaciones de picking, packing, shipping</td>
+                    <td>Inventario (lectura), Picking, Packing, Shipping</td>
+                </tr>
+                <tr>
+                    <td><strong>Recepcionista</strong></td>
+                    <td>Gestión de recepciones</td>
+                    <td>Recepciones, Inventario (lectura)</td>
+                </tr>
+                <tr>
+                    <td><strong>Vendedor</strong></td>
+                    <td>Gestión de órdenes de venta</td>
+                    <td>Órdenes, Clientes, Inventario (lectura)</td>
+                </tr>
+                <tr>
+                    <td><strong>Visualizador</strong></td>
+                    <td>Solo lectura</td>
+                    <td>Inventario, Órdenes, Recepciones, Reportes</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

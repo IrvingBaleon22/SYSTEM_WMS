@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block page_title %}{% if object %}Editar{% endif %} Ubicación{% endblock %}
+
+{% block page_actions %}
+<a href="{% url 'locations:location_list' %}" class="btn btn-secondary">
+    <i class="bi bi-arrow-left"></i> Volver
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-body">
+        <form method="post" class="row g-3">
+            {% csrf_token %}
+            
+            <div class="col-md-6">
+                <label for="id_rack" class="form-label">Rack *</label>
+                <select name="rack" class="form-select" id="id_rack" required>
+                    <option value="">Seleccionar...</option>
+                </select>
+            </div>
+            
+            <div class="col-md-3">
+                <label for="id_level" class="form-label">Nivel *</label>
+                <input type="number" name="level" class="form-control" id="id_level" value="{{ form.level.value|default:'' }}" min="1" required>
+            </div>
+            
+            <div class="col-md-3">
+                <label for="id_position" class="form-label">Posición *</label>
+                <input type="number" name="position" class="form-control" id="id_position" value="{{ form.position.value|default:'' }}" min="1" required>
+            </div>
+            
+            <div class="col-md-6">
+                <label for="id_max_weight" class="form-label">Peso máximo (kg)</label>
+                <input type="number" name="max_weight" class="form-control" id="id_max_weight" value="{{ form.max_weight.value|default:'0' }}" step="0.01" min="0">
+            </div>
+            
+            <div class="col-md-6">
+                <label for="id_max_volume" class="form-label">Volumen máximo (m³)</label>
+                <input type="number" name="max_volume" class="form-control" id="id_max_volume" value="{{ form.max_volume.value|default:'0' }}" step="0.01" min="0">
+            </div>
+            
+            <div class="col-md-6">
+                <div class="form-check mt-4">
+                    <input class="form-check-input" type="checkbox" name="is_active" id="id_is_active" {% if form.is_active.value %}checked{% endif %}>
+                    <label class="form-check-label" for="id_is_active">Activo</label>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="form-check mt-4">
+                    <input class="form-check-input" type="checkbox" name="is_picking_location" id="id_is_picking_location" {% if form.is_picking_location.value %}checked{% endif %}>
+                    <label class="form-check-label" for="id_is_picking_location">Ubicación de picking</label>
+                </div>
+            </div>
+            
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save"></i> Guardar
+                </button>
+                <a href="{% url 'locations:location_list' %}" class="btn btn-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+

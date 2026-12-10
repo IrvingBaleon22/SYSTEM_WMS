@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block title %}Editar Perfil - WMS{% endblock %}
+
+{% block page_header %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="mb-0"><i class="bi bi-pencil-square"></i> Editar Perfil</h4>
+    </div>
+</div>
+{% endblock %}
+
+{% block breadcrumb_items %}
+<li class="breadcrumb-item"><a href="#">Sistema</a></li>
+<li class="breadcrumb-item"><a href="{% url 'security:user_profile' %}">Mi Perfil</a></li>
+<li class="breadcrumb-item active">Editar</li>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card animate-fade-in">
+            <div class="card-header-custom">
+                <h5><i class="bi bi-person-gear"></i> Información Personal</h5>
+            </div>
+            <div class="card-body-custom">
+                <form method="post" class="needs-validation" novalidate>
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="id_first_name" class="form-label">
+                                <i class="bi bi-person"></i> Nombre
+                            </label>
+                            <input type="text" class="form-control" id="id_first_name" 
+                                   name="first_name" value="{{ user.first_name }}"
+                                   placeholder="Ingrese su nombre">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="id_last_name" class="form-label">
+                                <i class="bi bi-person"></i> Apellido
+                            </label>
+                            <input type="text" class="form-control" id="id_last_name" 
+                                   name="last_name" value="{{ user.last_name }}"
+                                   placeholder="Ingrese su apellido">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="id_email" class="form-label">
+                            <i class="bi bi-envelope"></i> Correo Electrónico
+                        </label>
+                        <input type="email" class="form-control" id="id_email" 
+                               name="email" value="{{ user.email }}"
+                               placeholder="correo@ejemplo.com" required>
+                        <div class="invalid-feedback">
+                            Por favor ingrese un correo electrónico válido.
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{% url 'security:user_profile' %}" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Guardar Cambios
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Form validation
+    (function() {
+        'use strict';
+        var forms = document.querySelectorAll('.needs-validation');
+        Array.prototype.slice.call(forms).forEach(function(form) {
+            form.addEventListener('submit', function(event) {
+                if (!form.checkValidity()) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            }, false);
+        });
+    })();
+</script>
+{% endblock %}
+

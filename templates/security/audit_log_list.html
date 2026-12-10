@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}Logs de Auditoría - WMS{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item active">Seguridad</li>
+<li class="breadcrumb-item active">Auditoría</li>
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2><i class="bi bi-journal-text"></i> Logs de Auditoría</h2>
+        <p class="text-muted">Registro de todas las acciones realizadas en el sistema</p>
+    </div>
+
+<!-- Filtros -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-funnel"></i> Filtros</h5>
+    </div>
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">Buscar</label>
+                <input type="text" name="search" class="form-control" placeholder="Buscar..." value="{{ request.GET.search }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Acción</label>
+                <select name="action" class="form-select">
+                    <option value="">Todas</option>
+                    <option value="create" {% if request.GET.action == 'create' %}selected{% endif %}>Crear</option>
+                    <option value="read" {% if request.GET.action == 'read' %}selected{% endif %}>Leer</option>
+                    <option value="update" {% if request.GET.action == 'update' %}selected{% endif %}>Actualizar</option>
+                    <option value="delete" {% if request.GET.action == 'delete' %}selected{% endif %}>Eliminar</option>
+                    <option value="login" {% if request.GET.action == 'login' %}selected{% endif %}>Iniciar sesión</option>
+                    <option value="logout" {% if request.GET.action == 'logout' %}selected{% endif %}>Cerrar sesión</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Entidad</label>
+                <select name="entity" class="form-select">
+                    <option value="">Todas</option>
+                    <option value="Product">Producto</option>
+                    <option value="SalesOrder">Orden de Venta</option>
+                    <option value="Customer">Cliente</option>
+                    <option value="Reception">Recepción</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Desde</label>
+                <input type="date" name="date_from" class="form-control" value="{{ request.GET.date_from }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Hasta</label>
+                <input type="date" name="date_to" class="form-control" value="{{ request.GET.date_to }}">
+            </div>
+            <div class="col-md-1">
+                <label class="form-label">&nbsp;</label>
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-search"></i></button>
+            </div>
+        </form>
+    </div>
+
+<!-- Tabla de Logs -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Registros</h5>
+        <span class="badge bg-primary">{{ logs.paginator.count|default:logs|length }} registros</span>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Usuario</th>
+                        <th>Acción</th>
+                        <th>Entidad</th>
+                        <th>Descripción</th>
+                        <th>IP</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in logs %}
+                    <tr>
+                        <td>{{ log.created_at|date:"d/m/Y H:i" }}</td>
+                        <td>{{ log.user.username|default:"Sistema" }}</td>
+                        <td>
+                            <span class="badge bg-{% if log.action == 'create' %}success{% elif log.action == 'delete' %}danger{% elif log.action == 'update' %}warning{% else %}secondary{% endif %}">
+                                {{ log.get_action_display }}
+                            </span>
+                        </td>
+                        <td>{{ log.entity }}</td>
+                        <td>{{ log.description|truncatechars:50 }}</td>
+                        <td><small class="text-muted">{{ log.ip_address|default:"-" }}</small></td>
+                        <td>
+                            <a href="{% url 'security:audit_log_detail' log.pk %}" class="action-btn action-btn-view">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-4">
+                            <div class="empty-state">
+                                <div class="empty-state-icon"><i class="bi bi-journal-text"></i></div>
+                                <h5>No hay registros</h5>
+                                <p class="text-muted">No se encontraron logs de auditoría</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% if logs.paginator %}
+    <div class="card-footer">
+        <nav>
+            <ul class="pagination justify-content-center mb-0">
+                {% if logs.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ logs.previous_page_number }}">Anterior</a>
+                </li>
+                {% endif %}
+                <li class="page-item disabled">
+                    <span class="page-link">Página {{ logs.number }} de {{ logs.paginator.num_pages }}</span>
+                </li>
+                {% if logs.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ logs.next_page_number }}">Siguiente</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

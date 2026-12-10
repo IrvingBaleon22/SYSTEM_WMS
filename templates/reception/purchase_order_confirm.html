@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}Confirmar Orden de Compra - WMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-check-circle"></i> Confirmar Orden de Compra
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="lead">¿Está seguro de que desea confirmar la orden de compra <strong>{{ object.order_number }}</strong>?</p>
+                    
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> 
+                        Una vez confirmada, la orden de compra será enviada al proveedor y no podrá ser modificada.
+                    </div>
+                    
+                    <dl class="row mt-4">
+                        <dt class="col-sm-3">Orden Número:</dt>
+                        <dd class="col-sm-9"><strong>{{ object.order_number }}</strong></dd>
+                        
+                        <dt class="col-sm-3">Proveedor:</dt>
+                        <dd class="col-sm-9">{{ object.supplier.name }}</dd>
+                        
+                        <dt class="col-sm-3">Fecha Esperada:</dt>
+                        <dd class="col-sm-9">{{ object.expected_date }}</dd>
+                        
+                        <dt class="col-sm-3">Estado Actual:</dt>
+                        <dd class="col-sm-9">
+                            <span class="badge bg-warning">{{ object.get_status_display }}</span>
+                        </dd>
+                    </dl>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-check-lg"></i> Confirmar Orden
+                            </button>
+                            <a href="{% url 'reception:purchase_order_detail' object.pk %}" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> Cancelar
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

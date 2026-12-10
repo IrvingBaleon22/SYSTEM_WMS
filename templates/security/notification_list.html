@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Notificaciones - WMS{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item active">Seguridad</li>
+<li class="breadcrumb-item active">Notificaciones</li>
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-6">
+        <h2><i class="bi bi-bell"></i> Notificaciones</h2>
+        <p class="text-muted">Todas tus notificaciones del sistema</p>
+    </div>
+    <div class="col-md-6 text-end">
+        <button id="markAllReadBtn" class="btn btn-outline-primary">
+            <i class="bi bi-check-all"></i> Marcar todas como leídas
+        </button>
+    </div>
+
+<!-- Notificaciones No Leídas -->
+{% if unread_count > 0 %}
+<div class="alert alert-info d-flex align-items-center mb-4">
+    <i class="bi bi-info-circle me-2"></i>
+    <span>Tienes <strong>{{ unread_count }}</strong> notificación{{ unread_count|pluralize:"es" }} sin leer</span>
+</div>
+{% endif %}
+
+<!-- Lista de Notificaciones -->
+<div class="card">
+    <div class="card-body p-0">
+        <div class="list-group list-group-flush">
+            {% for notification in notifications %}
+            <div class="list-group-item list-group-item-action {% if not notification.is_read %}bg-light{% endif %}" 
+                 data-id="{{ notification.pk }}"
+                 style="cursor: pointer;">
+                <div class="d-flex w-100 justify-content-between align-items-start">
+                    <div class="d-flex align-items-start">
+                        <div class="me-3">
+                            <i class="bi bi-{% if notification.notification_type == 'stock_low' %}exclamation-triangle text-warning{% elif notification.notification_type == 'order_confirmed' %}check-circle text-success{% elif notification.notification_type == 'picking_ready' %}clipboard-check text-info{% elif notification.notification_type == 'packing_ready' %}box-seam text-primary{% elif notification.notification_type == 'shipping_ready' %}truck text-success{% elif notification.notification_type == 'order_delivered' %}bag-check text-success{% else %}bell{% endif %} fs-4"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-1 {% if not notification.is_read %}fw-bold{% endif %}">
+                                {{ notification.title }}
+                                {% if not notification.is_read %}
+                                <span class="badge bg-danger">Nuevo</span>
+                                {% endif %}
+                            </h6>
+                            <p class="mb-1 text-muted">{{ notification.message }}</p>
+                            <small class="text-muted">{{ notification.created_at|date:"d/m/Y H:i" }}</small>
+                        </div>
+                    <div>
+                        {% if notification.link %}
+                        <a href="{{ notification.link }}" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-arrow-right"></i>
+                        </a>
+                        {% endif %}
+                    </div>
+            </div>
+            {% empty %}
+            <div class="text-center py-5">
+                <div class="empty-state">
+                    <div class="empty-state-icon"><i class="bi bi-bell-slash"></i></div>
+                    <h5>Sin notificaciones</h5>
+                    <p class="text-muted">No tienes notificaciones</p>
+                </div>
+            {% endfor %}
+        </div>
+    {% if notifications.paginator %}
+    <div class="card-footer">
+        <nav>
+            <ul class="pagination justify-content-center mb-0">
+                {% if notifications.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ notifications.previous_page_number }}">Anterior</a>
+                </li>
+                {% endif %}
+                <li class="page-item disabled">
+                    <span class="page-link">Página {{ notifications.number }} de {{ notifications.paginator.num_pages }}</span>
+                </li>
+                {% if notifications.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ notifications.next_page_number }}">Siguiente</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+document.getElementById('markAllReadBtn').addEventListener('click', function() {
+    fetch('{% url "security:notification_mark_all_read" %}', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}',
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        }
+    });
+});
+</script>
+{% endblock %}

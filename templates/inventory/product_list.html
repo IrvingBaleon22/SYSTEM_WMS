@@ -1,0 +1,238 @@
+{% extends 'base.html' %}
+
+{% block page_header %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="mb-0"><i class="bi bi-box"></i> Productos</h4>
+    </div>
+    <div>
+        {% block page_actions %}
+        <a href="{% url 'inventory:product_create' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Nuevo Producto
+        </a>
+        {% endblock %}
+    </div>
+</div>
+{% endblock %}
+
+{% block breadcrumb_items %}
+<li class="breadcrumb-item"><a href="{% url 'inventory:product_list' %}">Inventario</a></li>
+<li class="breadcrumb-item active">Productos</li>
+{% endblock %}
+
+{% block content %}
+<!-- Filters Card -->
+<div class="card mb-4 animate-fade-in">
+    <div class="card-header-custom">
+        <h5><i class="bi bi-funnel"></i> Filtros de Búsqueda</h5>
+    </div>
+    <div class="card-body-custom">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <label for="search" class="form-label">
+                    <i class="bi bi-search"></i> Buscar
+                </label>
+                <input type="text" class="form-control" id="search" name="search" 
+                       placeholder="SKU, nombre o código de barras" 
+                       value="{{ request.GET.search|default:'' }}">
+            </div>
+            <div class="col-md-3">
+                <label for="category" class="form-label">
+                    <i class="bi bi-tags"></i> Categoría
+                </label>
+                <select class="form-select" id="category" name="category">
+                    <option value="">Todas las categorías</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat.id }}" {% if request.GET.category == cat.id|stringformat:"s" %}selected{% endif %}>
+                        {{ cat.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="brand" class="form-label">
+                    <i class="bi bi-award"></i> Marca
+                </label>
+                <select class="form-select" id="brand" name="brand">
+                    <option value="">Todas las marcas</option>
+                    {% for brand in brands %}
+                    <option value="{{ brand.id }}" {% if request.GET.brand == brand.id|stringformat:"s" %}selected{% endif %}>
+                        {{ brand.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-search"></i> Filtrar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Products Table Card -->
+<div class="card animate-fade-in">
+    <div class="card-header-custom">
+        <h5><i class="bi bi-box-seam"></i> Lista de Productos</h5>
+        <span class="badge bg-secondary">{{ page_obj.paginator.count|default:products|length }} productos</span>
+    </div>
+    <div class="card-body-custom p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th><i class="bi bi-upc"></i> SKU</th>
+                        <th><i class="bi bi-box"></i> Nombre</th>
+                        <th><i class="bi bi-tags"></i> Categoría</th>
+                        <th><i class="bi bi-award"></i> Marca</th>
+                        <th><i class="bi bi-clipboard-data"></i> Stock</th>
+                        <th><i class="bi bi-currency-dollar"></i> Precio</th>
+                        <th><i class="bi bi-toggle-on"></i> Estado</th>
+                        <th><i class="bi bi-gear"></i> Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                    <tr>
+                        <td>
+                            <strong class="text-primary">{{ product.sku }}</strong>
+                        </td>
+                        <td>
+                            <div class="fw-semibold">{{ product.name }}</div>
+                            {% if product.barcode %}
+                            <small class="text-muted">{{ product.barcode }}</small>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if product.category %}
+                            <span class="badge bg-outline-primary" style="background: #e0e7ff; color: #4f46e5;">
+                                {{ product.category.name }}
+                            </span>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ product.brand.name|default:"-" }}</td>
+                        <td>
+                            {% if product.stock_status == 'out_of_stock' %}
+                            <span class="badge bg-danger">
+                                <i class="bi bi-x-circle"></i> Sin stock
+                            </span>
+                            {% elif product.stock_status == 'low_stock' %}
+                            <span class="badge bg-warning">
+                                <i class="bi bi-exclamation-triangle"></i> Stock bajo
+                            </span>
+                            {% elif product.stock_status == 'overstock' %}
+                            <span class="badge bg-info">
+                                <i class="bi bi-box-seam"></i> Sobre stock
+                            </span>
+                            {% else %}
+                            <span class="badge bg-success">
+                                <i class="bi bi-check-circle"></i> Normal
+                            </span>
+                            {% endif %}
+                            <div class="mt-1">
+                                <small class="text-muted">{{ product.current_stock }} unidades</small>
+                            </div>
+                        </td>
+                        <td>
+                            <strong>S/ {{ product.sale_price|floatformat:2 }}</strong>
+                        </td>
+                        <td>
+                            {% if product.is_active %}
+                            <span class="badge bg-success">Activo</span>
+                            {% else %}
+                            <span class="badge bg-secondary">Inactivo</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                <a href="{% url 'inventory:product_detail' product.pk %}" 
+                                   class="action-btn action-btn-view" title="Ver">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="{% url 'inventory:product_update' product.pk %}" 
+                                   class="action-btn action-btn-edit" title="Editar">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a href="{% url 'inventory:product_delete' product.pk %}" 
+                                   class="action-btn action-btn-delete" title="Eliminar">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8">
+                            <div class="empty-state">
+                                <div class="empty-state-icon">
+                                    <i class="bi bi-box-seam"></i>
+                                </div>
+                                <h5 class="mt-3">No se encontraron productos</h5>
+                                <p class="text-muted">No hay productos que coincidan con los filtros seleccionados. Intenta ajustar los criterios de búsqueda o crea un nuevo producto.</p>
+                                <a href="{% url 'inventory:product_create' %}" class="btn btn-primary mt-2">
+                                    <i class="bi bi-plus-circle"></i> Crear Primer Producto
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Pagination -->
+{% if page_obj.has_other_pages %}
+<div class="d-flex justify-content-between align-items-center mt-4">
+    <div class="text-muted">
+        Mostrando página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+    </div>
+    <nav>
+        <ul class="pagination mb-0">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page=1">
+                    <i class="bi bi-chevron-double-left"></i>
+                </a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">
+                    <i class="bi bi-chevron-left"></i> Anterior
+                </a>
+            </li>
+            {% endif %}
+            
+            {% for num in page_obj.paginator.page_range %}
+            {% if page_obj.number == num %}
+            <li class="page-item active">
+                <span class="page-link">{{ num }}</span>
+            </li>
+            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+            </li>
+            {% endif %}
+            {% endfor %}
+            
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}">
+                    Siguiente <i class="bi bi-chevron-right"></i>
+                </a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">
+                    <i class="bi bi-chevron-double-right"></i>
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+</div>
+{% endif %}
+{% endblock %}
+

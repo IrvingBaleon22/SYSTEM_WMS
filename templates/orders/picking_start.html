@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}Iniciar Picking - WMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-play-circle"></i> Iniciar Picking
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="lead">¿Está seguro de que desea iniciar el picking <strong>{{ object.picking_number }}</strong>?</p>
+                    
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> 
+                        Una vez iniciado, el picking pasará a estado "En proceso" y podrá comenzar a registrar los productos pickeados.
+                    </div>
+                    
+                    <dl class="row mt-4">
+                        <dt class="col-sm-3">Picking Número:</dt>
+                        <dd class="col-sm-9"><strong>{{ object.picking_number }}</strong></dd>
+                        
+                        <dt class="col-sm-3">Orden de Venta:</dt>
+                        <dd class="col-sm-9">{{ object.sales_order.order_number }}</dd>
+                        
+                        <dt class="col-sm-3">Almacén:</dt>
+                        <dd class="col-sm-9">{{ object.warehouse.name }}</dd>
+                        
+                        <dt class="col-sm-3">Estado Actual:</dt>
+                        <dd class="col-sm-9">
+                            <span class="badge bg-warning">{{ object.get_status_display }}</span>
+                        </dd>
+                    </dl>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="assigned_to" class="form-label">Asignar a</label>
+                            <select class="form-select" id="assigned_to" name="assigned_to">
+                                <option value="">Seleccionar usuario...</option>
+                                {% for u in pick_users %}
+                                    <option value="{{ u.id }}">{{ u.username }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-play-lg"></i> Iniciar Picking
+                            </button>
+                            <a href="{% url 'orders:picking_detail' object.pk %}" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> Cancelar
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+
+{% block title %}Reporte de Recepciones - WMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="bi bi-box-arrow-in-down"></i> Reporte de Recepciones</h1>
+        <div>
+            <button class="btn btn-success" onclick="window.print()">
+                <i class="bi bi-printer"></i> Imprimir
+            </button>
+        </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Filtros</h5>
+        </div>
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-3">
+                    <label for="start_date" class="form-label">Fecha Inicio</label>
+                    <input type="date" class="form-control" id="start_date" name="start_date" 
+                           value="{{ request.GET.start_date }}">
+                </div>
+                <div class="col-md-3">
+                    <label for="end_date" class="form-label">Fecha Fin</label>
+                    <input type="date" class="form-control" id="end_date" name="end_date" 
+                           value="{{ request.GET.end_date }}">
+                </div>
+                <div class="col-md-3">
+                    <label for="supplier" class="form-label">Proveedor</label>
+                    <select class="form-select" id="supplier" name="supplier">
+                        <option value="">Todos</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="status" class="form-label">Estado</label>
+                    <select class="form-select" id="status" name="status">
+                        <option value="">Todos</option>
+                        <option value="pending">Pendiente</option>
+                        <option value="in_progress">En Proceso</option>
+                        <option value="completed">Completada</option>
+                        <option value="cancelled">Cancelada</option>
+                    </select>
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-search"></i> Buscar
+                    </button>
+                    <a href="{% url 'reports:reception_report' %}" class="btn btn-secondary">
+                        <i class="bi bi-arrow-counterclockwise"></i> Limpiar
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Resumen -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Total Recepciones</h5>
+                    <h2>{{ total_receptions|default:0 }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Completadas</h5>
+                    <h2>{{ completed_receptions|default:0 }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <h5 class="card-title">En Proceso</h5>
+                    <h2>{{ in_progress_receptions|default:0 }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Total Items</h5>
+                    <h2>{{ total_items|default:0 }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabla de Recepciones -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Detalle de Recepciones</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Número</th>
+                            <th>Proveedor</th>
+                            <th>Almacén</th>
+                            <th>Fecha Esperada</th>
+                            <th>Fecha Real</th>
+                            <th>Estado</th>
+                            <th>Items</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for reception in receptions %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'reception:reception_detail' reception.pk %}">
+                                    {{ reception.reception_number }}
+                                </a>
+                            </td>
+                            <td>{{ reception.supplier.name }}</td>
+                            <td>{{ reception.warehouse.name }}</td>
+                            <td>{{ reception.expected_date }}</td>
+                            <td>{{ reception.actual_date|default:"-" }}</td>
+                            <td>
+                                <span class="badge bg-{% if reception.status == 'completed' %}success{% elif reception.status == 'cancelled' %}danger{% elif reception.status == 'in_progress' %}info{% else %}warning{% endif %}">
+                                    {{ reception.get_status_display }}
+                                </span>
+                            </td>
+                            <td>{{ reception.lines.count }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center">No hay recepciones en el período seleccionado</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

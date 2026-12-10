@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Iniciar Recepción - WMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-play-circle"></i> Iniciar Recepción
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="lead">¿Está seguro de que desea iniciar la recepción <strong>{{ object.reception_number }}</strong>?</p>
+                    
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> 
+                        Una vez iniciada, la recepción pasará a estado "En proceso" y podrá comenzar a registrar los productos recibidos.
+                    </div>
+                    
+                    <dl class="row mt-4">
+                        <dt class="col-sm-3">Recepción Número:</dt>
+                        <dd class="col-sm-9"><strong>{{ object.reception_number }}</strong></dd>
+                        
+                        <dt class="col-sm-3">Proveedor:</dt>
+                        <dd class="col-sm-9">{{ object.supplier.name }}</dd>
+                        
+                        <dt class="col-sm-3">Almacén:</dt>
+                        <dd class="col-sm-9">{{ object.warehouse.name }}</dd>
+                        
+                        <dt class="col-sm-3">Fecha Esperada:</dt>
+                        <dd class="col-sm-9">{{ object.expected_date }}</dd>
+                        
+                        <dt class="col-sm-3">Estado Actual:</dt>
+                        <dd class="col-sm-9">
+                            <span class="badge bg-warning">{{ object.get_status_display }}</span>
+                        </dd>
+                    </dl>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-play-lg"></i> Iniciar Recepción
+                            </button>
+                            <a href="{% url 'reception:reception_detail' object.pk %}" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> Cancelar
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

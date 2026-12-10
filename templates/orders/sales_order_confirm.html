@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Confirmar Orden de Venta - WMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-check-circle"></i> Confirmar Orden de Venta
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="lead">¿Está seguro de que desea confirmar la orden de venta <strong>{{ object.order_number }}</strong>?</p>
+                    
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> 
+                        Una vez confirmada, la orden de venta pasará a procesamiento y no podrá ser modificada.
+                    </div>
+                    
+                    <dl class="row mt-4">
+                        <dt class="col-sm-3">Orden Número:</dt>
+                        <dd class="col-sm-9"><strong>{{ object.order_number }}</strong></dd>
+                        
+                        <dt class="col-sm-3">Cliente:</dt>
+                        <dd class="col-sm-9">{{ object.customer.name }}</dd>
+                        
+                        <dt class="col-sm-3">Fecha de Orden:</dt>
+                        <dd class="col-sm-9">{{ object.order_date }}</dd>
+                        
+                        <dt class="col-sm-3">Total:</dt>
+                        <dd class="col-sm-9"><strong>${{ object.total_amount|floatformat:2 }}</strong></dd>
+                        
+                        <dt class="col-sm-3">Estado Actual:</dt>
+                        <dd class="col-sm-9">
+                            <span class="badge bg-secondary">{{ object.get_status_display }}</span>
+                        </dd>
+                    </dl>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-check-lg"></i> Confirmar Orden
+                            </button>
+                            <a href="{% url 'orders:sales_order_detail' object.pk %}" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> Cancelar
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

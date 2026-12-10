@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block title %}Detalle de Picking - WMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="bi bi-hand-thumbs-up"></i> Picking {{ picking.picking_number }}</h1>
+        <div>
+            {% if picking.status == 'pending' %}
+            <a href="{% url 'orders:picking_start' picking.pk %}" class="btn btn-primary">
+                <i class="bi bi-play-lg"></i> Iniciar
+            </a>
+            {% elif picking.status == 'in_progress' %}
+            <a href="{% url 'orders:picking_complete' picking.pk %}" class="btn btn-success">
+                <i class="bi bi-check-lg"></i> Completar
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Información del Picking</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-4">Número:</dt>
+                        <dd class="col-sm-8"><strong>{{ picking.picking_number }}</strong></dd>
+                        
+                        <dt class="col-sm-4">Orden de Venta:</dt>
+                        <dd class="col-sm-8">
+                            <a href="{% url 'orders:sales_order_detail' picking.sales_order.pk %}">
+                                {{ picking.sales_order.order_number }}
+                            </a>
+                        </dd>
+                        
+                        <dt class="col-sm-4">Almacén:</dt>
+                        <dd class="col-sm-8">{{ picking.warehouse.name }}</dd>
+                        
+                        <dt class="col-sm-4">Estado:</dt>
+                        <dd class="col-sm-8">
+                            <span class="badge bg-{% if picking.status == 'completed' %}success{% elif picking.status == 'cancelled' %}danger{% elif picking.status == 'in_progress' %}info{% else %}warning{% endif %}">
+                                {{ picking.get_status_display }}
+                            </span>
+                        </dd>
+                        
+                        <dt class="col-sm-4">Asignado a:</dt>
+                        <dd class="col-sm-8">{{ picking.assigned_to.username|default:"-" }}</dd>
+                        
+                        <dt class="col-sm-4">Fecha de Inicio:</dt>
+                        <dd class="col-sm-8">{{ picking.started_at|default:"-" }}</dd>
+                        
+                        <dt class="col-sm-4">Fecha de Completado:</dt>
+                        <dd class="col-sm-8">{{ picking.completed_at|default:"-" }}</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Notas</h5>
+                </div>
+                <div class="card-body">
+                    <p>{{ picking.notes|default:"Sin notas" }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mt-3">
+        <div class="card-header">
+            <h5 class="mb-0">Productos a Pickear</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Cantidad a Pickear</th>
+                            <th>Cantidad Pickeada</th>
+                            <th>Ubicación</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for line in picking.lines.all %}
+                        <tr>
+                            <td>{{ line.product.name }}</td>
+                            <td>{{ line.quantity_to_pick }}</td>
+                            <td>{{ line.quantity_picked }}</td>
+                            <td>{{ line.location.name|default:"-" }}</td>
+                            <td>
+                                {% if line.status == 'picked' %}
+                                <span class="badge bg-success">Pickeado</span>
+                                {% elif line.status == 'in_progress' %}
+                                <span class="badge bg-info">En proceso</span>
+                                {% elif line.status == 'short_pick' %}
+                                <span class="badge bg-warning">Pick incompleto</span>
+                                {% else %}
+                                <span class="badge bg-secondary">Pendiente</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center">No hay productos en este picking</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

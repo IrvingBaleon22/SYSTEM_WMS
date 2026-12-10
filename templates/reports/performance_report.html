@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Reporte de Rendimiento{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card mb-4">
+            <div class="card-body">
+                <form method="get" class="row g-3">
+                    <div class="col-md-4">
+                        <label for="id_days" class="form-label">Período (días)</label>
+                        <select name="days" class="form-select" id="id_days">
+                            <option value="7" {% if days == 7 %}selected{% endif %}>Últimos 7 días</option>
+                            <option value="30" {% if days == 30 %}selected{% endif %}>Últimos 30 días</option>
+                            <option value="60" {% if days == 60 %}selected{% endif %}>Últimos 60 días</option>
+                            <option value="90" {% if days == 90 %}selected{% endif %}>Últimos 90 días</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-secondary mt-4">Filtrar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title text-muted">Precisión de Picking</h5>
+                <h2 class="text-primary">{{ picking_accuracy|floatformat:1 }}%</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title text-muted">Tasa de Completado de Pedidos</h5>
+                <h2 class="text-success">{{ order_completion_rate|floatformat:1 }}%</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title text-muted">Tasa de Recepciones</h5>
+                <h2 class="text-info">{{ reception_completion_rate|floatformat:1 }}%</h2>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

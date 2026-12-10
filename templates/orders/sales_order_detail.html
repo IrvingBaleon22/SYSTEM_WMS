@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+
+{% block title %}Detalle de Orden de Venta - WMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="bi bi-journal-text"></i> Orden de Venta {{ sales_order.order_number }}</h1>
+        <div>
+            <a href="{% url 'orders:sales_order_update' sales_order.pk %}" class="btn btn-warning">
+                <i class="bi bi-pencil"></i> Editar
+            </a>
+            <a href="{% url 'orders:sales_order_confirm' sales_order.pk %}" class="btn btn-success">
+                <i class="bi bi-check-lg"></i> Confirmar
+            </a>
+            <a href="{% url 'orders:sales_order_delete' sales_order.pk %}" class="btn btn-danger">
+                <i class="bi bi-trash"></i> Eliminar
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Información de la Orden</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-4">Número:</dt>
+                        <dd class="col-sm-8"><strong>{{ sales_order.order_number }}</strong></dd>
+                        
+                        <dt class="col-sm-4">Cliente:</dt>
+                        <dd class="col-sm-8">
+                            <a href="{% url 'orders:customer_detail' sales_order.customer.pk %}">
+                                {{ sales_order.customer.name }}
+                            </a>
+                        </dd>
+                        
+                        <dt class="col-sm-4">Fecha de Orden:</dt>
+                        <dd class="col-sm-8">{{ sales_order.order_date }}</dd>
+                        
+                        <dt class="col-sm-4">Fecha de Envío Esperada:</dt>
+                        <dd class="col-sm-8">{{ sales_order.expected_ship_date|default:"-" }}</dd>
+                        
+                        <dt class="col-sm-4">Estado:</dt>
+                        <dd class="col-sm-8">
+                            <span class="badge bg-{% if sales_order.status == 'delivered' %}success{% elif sales_order.status == 'cancelled' %}danger{% elif sales_order.status == 'draft' %}secondary{% else %}info{% endif %}">
+                                {{ sales_order.get_status_display }}
+                            </span>
+                        </dd>
+                        
+                        <dt class="col-sm-4">Creado por:</dt>
+                        <dd class="col-sm-8">{{ sales_order.created_by.username|default:"-" }}</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Totales</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-4">Subtotal:</dt>
+                        <dd class="col-sm-8">${{ sales_order.subtotal|floatformat:2 }}</dd>
+                        
+                        <dt class="col-sm-4">Impuesto:</dt>
+                        <dd class="col-sm-8">${{ sales_order.tax_amount|floatformat:2 }}</dd>
+                        
+                        <dt class="col-sm-4">Total:</dt>
+                        <dd class="col-sm-8"><strong>${{ sales_order.total_amount|floatformat:2 }}</strong></dd>
+                    </dl>
+                </div>
+            </div>
+            
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5 class="mb-0">Dirección de Envío</h5>
+                </div>
+                <div class="card-body">
+                    <p>{{ sales_order.shipping_address|default:"No especificada" }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mt-3">
+        <div class="card-header">
+            <h5 class="mb-0">Productos</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Cantidad</th>
+                            <th>Precio Unitario</th>
+                            <th>Total</th>
+                            <th>Pickeado</th>
+                            <th>Empacado</th>
+                            <th>Enviado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for line in sales_order.lines.all %}
+                        <tr>
+                            <td>{{ line.product.name }}</td>
+                            <td>{{ line.quantity }}</td>
+                            <td>${{ line.unit_price|floatformat:2 }}</td>
+                            <td>${{ line.line_total|floatformat:2 }}</td>
+                            <td>{{ line.picked_quantity }}</td>
+                            <td>{{ line.packed_quantity }}</td>
+                            <td>{{ line.shipped_quantity }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center">No hay productos en esta orden</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    {% if sales_order.notes %}
+    <div class="card mt-3">
+        <div class="card-header">
+            <h5 class="mb-0">Notas</h5>
+        </div>
+        <div class="card-body">
+            <p>{{ sales_order.notes }}</p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+

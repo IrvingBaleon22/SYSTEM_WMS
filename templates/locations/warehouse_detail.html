@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Detalle del Almacén{% endblock %}
+
+{% block page_actions %}
+<a href="{% url 'locations:warehouse_update' warehouse.pk %}" class="btn btn-warning">
+    <i class="bi bi-pencil"></i> Editar
+</a>
+<a href="{% url 'locations:warehouse_list' %}" class="btn btn-secondary">
+    <i class="bi bi-arrow-left"></i> Volver
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">{{ warehouse.name }}</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Código:</strong> {{ warehouse.code }}
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Ciudad:</strong> {{ warehouse.city.name|default:"-" }}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-12">
+                        <strong>Dirección:</strong> {{ warehouse.address }}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Capacidad (m³):</strong> {{ warehouse.capacity }}
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Estado:</strong>
+                        {% if warehouse.is_active %}
+                        <span class="badge bg-success">Activo</span>
+                        {% else %}
+                        <span class="badge bg-secondary">Inactivo</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-12">
+                        <strong>Descripción:</strong>
+                        <p>{{ warehouse.description|default:"Sin descripción" }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

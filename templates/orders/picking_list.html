@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block page_header %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="mb-0"><i class="bi bi-clipboard-check"></i> Picking</h4>
+    </div>
+    <div>
+        {% block page_actions %}
+        <a href="{% url 'orders:picking_create' %}" class="btn btn-primary">
+            <i class="bi bi-play-circle"></i> Iniciar Picking
+        </a>
+        {% endblock %}
+    </div>
+</div>
+{% endblock %}
+
+{% block breadcrumb_items %}
+<li class="breadcrumb-item"><a href="{% url 'orders:sales_order_list' %}">Pedidos</a></li>
+<li class="breadcrumb-item active">Picking</li>
+{% endblock %}
+
+{% block content %}
+<div class="card animate-fade-in">
+    <div class="card-header-custom">
+        <h5><i class="bi bi-hand-thumbs-up"></i> Lista de Picking</h5>
+        <span class="badge bg-secondary">{{ pickings|length }} pickings</span>
+    </div>
+    <div class="card-body-custom p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th><i class="bi bi-hash"></i> Número</th>
+                        <th><i class="bi bi-journal-text"></i> Orden de Venta</th>
+                        <th><i class="bi bi-building"></i> Almacén</th>
+                        <th><i class="bi bi-clock-history"></i> Creado</th>
+                        <th><i class="bi bi-info-circle"></i> Estado</th>
+                        <th><i class="bi bi-gear"></i> Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for picking in pickings %}
+                    <tr>
+                        <td>
+                            <strong class="text-primary">{{ picking.picking_number }}</strong>
+                        </td>
+                        <td>
+                            <a href="{% url 'orders:sales_order_detail' picking.sales_order.id %}" class="text-decoration-none">
+                                {{ picking.sales_order.order_number }}
+                            </a>
+                        </td>
+                        <td>{{ picking.warehouse.name }}</td>
+                        <td>
+                            <small>{{ picking.created_at|date:"d/m/Y" }}</small>
+                            <br><small class="text-muted">{{ picking.created_at|date:"H:i" }}</small>
+                        </td>
+                        <td>
+                            {% if picking.status == 'completed' %}
+                            <span class="badge bg-success">
+                                <i class="bi bi-check-circle"></i> Completado
+                            </span>
+                            {% elif picking.status == 'in_progress' %}
+                            <span class="badge bg-info">
+                                <i class="bi bi-arrow-repeat"></i> En Progreso
+                            </span>
+                            {% elif picking.status == 'pending' %}
+                            <span class="badge bg-warning">
+                                <i class="bi bi-clock"></i> Pendiente
+                            </span>
+                            {% elif picking.status == 'cancelled' %}
+                            <span class="badge bg-danger">
+                                <i class="bi bi-x-circle"></i> Cancelado
+                            </span>
+                            {% else %}
+                            <span class="badge bg-secondary">{{ picking.get_status_display }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if picking.status == 'pending' %}
+                            <a href="{% url 'orders:picking_start' picking.id %}" 
+                               class="btn btn-sm btn-success" 
+                               title="Iniciar Picking">
+                                <i class="bi bi-play-fill"></i> Iniciar
+                            </a>
+                            {% elif picking.status == 'in_progress' %}
+                            <a href="{% url 'orders:picking_complete' picking.id %}" 
+                               class="btn btn-sm btn-primary" 
+                               title="Completar Picking">
+                                <i class="bi bi-check-lg"></i> Completar
+                            </a>
+                            {% endif %}
+                            <a href="{% url 'orders:picking_detail' picking.id %}" 
+                               class="action-btn action-btn-view" 
+                               title="Ver Detalle">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6">
+                            <div class="empty-state py-5">
+                                <i class="bi bi-hand-thumbs-up fs-1 text-muted"></i>
+                                <h5 class="mt-3">No hay pickings</h5>
+                                <p class="text-muted">No hay tareas de picking pendientes</p>
+                                <a href="{% url 'orders:picking_create' %}" class="btn btn-primary mt-2">
+                                    <i class="bi bi-play-circle"></i> Iniciar Picking
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

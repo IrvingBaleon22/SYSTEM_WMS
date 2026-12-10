@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Detalle de Log - WMS{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'security:audit_log_list' %}">Auditoría</a></li>
+<li class="breadcrumb-item active">Detalle</li>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Detalle del Log</h5>
+                <a href="{% url 'security:audit_log_list' %}" class="btn btn-secondary btn-sm">
+                    <i class="bi bi-arrow-left"></i> Volver
+                </a>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <th width="200">Fecha:</th>
+                        <td>{{ log.created_at|date:"d/m/Y H:i:s" }}</td>
+                    </tr>
+                    <tr>
+                        <th>Usuario:</th>
+                        <td>{{ log.user.username|default:"Sistema" }}</td>
+                    </tr>
+                    <tr>
+                        <th>Acción:</th>
+                        <td>
+                            <span class="badge bg-{% if log.action == 'create' %}success{% elif log.action == 'delete' %}danger{% elif log.action == 'update' %}warning{% else %}secondary{% endif %}">
+                                {{ log.get_action_display }}
+                            </span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Entidad:</th>
+                        <td>{{ log.entity }} #{{ log.entity_id }}</td>
+                    </tr>
+                    <tr>
+                        <th>Descripción:</th>
+                        <td>{{ log.description|default:"-" }}</td>
+                    </tr>
+                    <tr>
+                        <th>Dirección IP:</th>
+                        <td>{{ log.ip_address|default:"-" }}</td>
+                    </tr>
+                    <tr>
+                        <th>User Agent:</th>
+                        <td><small>{{ log.user_agent|default:"-" }}</small></td>
+                    </tr>
+                </table>
+                
+                {% if log.changes %}
+                <hr>
+                <h6>Cambios:</h6>
+                <pre class="bg-light p-3"><code>{{ log.changes|pprint }}</code></pre>
+                {% endif %}
+            </div>
+    </div>
+{% endblock %}

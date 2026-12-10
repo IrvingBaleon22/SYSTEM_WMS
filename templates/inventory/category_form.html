@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block page_title %}{% if object %}Editar{% endif %} Categoría{% endblock %}
+
+{% block page_actions %}
+<a href="{% url 'inventory:category_list' %}" class="btn btn-secondary">
+    <i class="bi bi-arrow-left"></i> Volver
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-body">
+        <form method="post" class="row g-3">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="col-12">
+                    <div class="alert alert-danger">
+                        {{ form.non_field_errors }}
+                    </div>
+                </div>
+            {% endif %}
+
+            <div class="col-md-6">
+                <label for="id_name" class="form-label">Nombre *</label>
+                <input type="text" name="name" class="form-control" id="id_name" value="{{ form.name.value|default:'' }}" required>
+            </div>
+            
+            <div class="col-md-6">
+                <label for="id_parent" class="form-label">Categoría Padre</label>
+                <select name="parent" class="form-select" id="id_parent">
+                    <option value="">Seleccionar...</option>
+                    {% for cat in form.parent.field.queryset %}
+                    <option value="{{ cat.id }}" {% if form.parent.value == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="col-md-12">
+                <label for="id_description" class="form-label">Descripción</label>
+                <textarea name="description" class="form-control" id="id_description" rows="3">{{ form.description.value|default:'' }}</textarea>
+            </div>
+            
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save"></i> Guardar
+                </button>
+                <a href="{% url 'inventory:category_list' %}" class="btn btn-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+

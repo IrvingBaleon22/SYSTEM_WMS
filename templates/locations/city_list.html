@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}Ciudades - WMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="bi bi-building"></i> Ciudades</h1>
+        <a href="{% url 'locations:city_create' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Nueva Ciudad
+        </a>
+    </div>
+
+    <!-- Filtros -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-6">
+                    <label for="state" class="form-label">Estado/Provincia</label>
+                    <select class="form-select" id="state" name="state">
+                        <option value="">Todos los estados</option>
+                        {% for state in states %}
+                        <option value="{{ state.id }}" {% if request.GET.state == state.id|stringformat:"s" %}selected{% endif %}>
+                            {{ state.name }} - {{ state.country.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search"></i> Filtrar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Estado/Provincia</th>
+                            <th>País</th>
+                            <th>Almacenes</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for city in cities %}
+                        <tr>
+                            <td><strong>{{ city.name }}</strong></td>
+                            <td>{{ city.state.name }}</td>
+                            <td>{{ city.state.country.name }}</td>
+                            <td>{{ city.warehouses.count }}</td>
+                            <td>
+                                {% if city.is_active %}
+                                <span class="badge bg-success">Activo</span>
+                                {% else %}
+                                <span class="badge bg-secondary">Inactivo</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center py-4">
+                                <i class="bi bi-inbox fs-1 text-muted"></i>
+                                <p class="mt-2">No se encontraron ciudades</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

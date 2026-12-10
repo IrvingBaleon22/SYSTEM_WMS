@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block page_title %}{% if object %}Editar{% endif %} Zona{% endblock %}
+
+{% block page_actions %}
+<a href="{% url 'locations:zone_list' %}" class="btn btn-secondary">
+    <i class="bi bi-arrow-left"></i> Volver
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-body">
+        <form method="post" class="row g-3">
+            {% csrf_token %}
+            
+            <div class="col-md-6">
+                <label for="id_warehouse" class="form-label">Almacén *</label>
+                <select name="warehouse" class="form-select" id="id_warehouse" required>
+                    <option value="">Seleccionar...</option>
+                    {% for warehouse in form.warehouse.field.queryset %}
+                    <option value="{{ warehouse.id }}" {% if form.warehouse.value == warehouse.id %}selected{% endif %}>{{ warehouse.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="col-md-6">
+                <label for="id_name" class="form-label">Nombre *</label>
+                <input type="text" name="name" class="form-control" id="id_name" value="{{ form.name.value|default:'' }}" required>
+            </div>
+            
+            <div class="col-md-6">
+                <label for="id_zone_type" class="form-label">Tipo de Zona *</label>
+                <select name="zone_type" class="form-select" id="id_zone_type" required>
+                    <option value="">Seleccionar...</option>
+                    <option value="receiving" {% if form.zone_type.value == 'receiving' %}selected{% endif %}>Recepción</option>
+                    <option value="storage" {% if form.zone_type.value == 'storage' %}selected{% endif %}>Almacenamiento</option>
+                    <option value="shipping" {% if form.zone_type.value == 'shipping' %}selected{% endif %}>Envío</option>
+                    <option value="picking" {% if form.zone_type.value == 'picking' %}selected{% endif %}>Picking</option>
+                    <option value="staging" {% if form.zone_type.value == 'staging' %}selected{% endif %}>Preparación</option>
+                    <option value="quarantine" {% if form.zone_type.value == 'quarantine' %}selected{% endif %}>Cuarentena</option>
+                    <option value="returns" {% if form.zone_type.value == 'returns' %}selected{% endif %}>Devoluciones</option>
+                </select>
+            </div>
+            
+            <div class="col-md-12">
+                <label for="id_description" class="form-label">Descripción</label>
+                <textarea name="description" class="form-control" id="id_description" rows="3">{{ form.description.value|default:'' }}</textarea>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="form-check mt-4">
+                    <input class="form-check-input" type="checkbox" name="is_active" id="id_is_active" {% if form.is_active.value %}checked{% endif %}>
+                    <label class="form-check-label" for="id_is_active">Activo</label>
+                </div>
+            </div>
+            
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save"></i> Guardar
+                </button>
+                <a href="{% url 'locations:zone_list' %}" class="btn btn-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+

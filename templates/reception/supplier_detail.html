@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Detalle del Proveedor{% endblock %}
+
+{% block page_actions %}
+<a href="{% url 'reception:supplier_update' supplier.pk %}" class="btn btn-warning">
+    <i class="bi bi-pencil"></i> Editar
+</a>
+<a href="{% url 'reception:supplier_list' %}" class="btn btn-secondary">
+    <i class="bi bi-arrow-left"></i> Volver
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">{{ supplier.name }}</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Código:</strong> {{ supplier.code }}
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Estado:</strong>
+                        {% if supplier.is_active %}
+                        <span class="badge bg-success">Activo</span>
+                        {% else %}
+                        <span class="badge bg-secondary">Inactivo</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Contacto:</strong> {{ supplier.contact_name|default:"-" }}
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Email:</strong> {{ supplier.email|default:"-" }}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Teléfono:</strong> {{ supplier.phone|default:"-" }}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-12">
+                        <strong>Dirección:</strong>
+                        <p>{{ supplier.address|default:"Sin dirección" }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

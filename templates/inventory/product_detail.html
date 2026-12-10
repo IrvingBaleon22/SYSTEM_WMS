@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Detalle del Producto{% endblock %}
+
+{% block page_actions %}
+<a href="{% url 'inventory:product_update' product.pk %}" class="btn btn-warning">
+    <i class="bi bi-pencil"></i> Editar
+</a>
+<a href="{% url 'inventory:product_list' %}" class="btn btn-secondary">
+    <i class="bi bi-arrow-left"></i> Volver
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">{{ product.name }}</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>SKU:</strong> {{ product.sku }}
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Categoría:</strong> {{ product.category.name|default:"-" }}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Marca:</strong> {{ product.brand.name|default:"-" }}
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Unidad:</strong> {{ product.get_unit_display }}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Código de Barras:</strong> {{ product.barcode|default:"-" }}
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Código QR:</strong> {{ product.qr_code|default:"-" }}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Precio de Costo:</strong> S/ {{ product.cost_price|floatformat:2 }}
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Precio de Venta:</strong> S/ {{ product.sale_price|floatformat:2 }}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <strong>Stock Mínimo:</strong> {{ product.min_stock }}
+                    </div>
+                    <div class="col-md-4">
+                        <strong>Stock Máximo:</strong> {{ product.max_stock }}
+                    </div>
+                    <div class="col-md-4">
+                        <strong>Punto de Reorden:</strong> {{ product.reorder_point }}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-12">
+                        <strong>Descripción:</strong>
+                        <p>{{ product.description|default:"Sin descripción" }}</p>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Estado:</strong>
+                        {% if product.is_active %}
+                        <span class="badge bg-success">Activo</span>
+                        {% else %}
+                        <span class="badge bg-secondary">Inactivo</span>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Stock Actual:</strong>
+                        <span class="badge bg-{% if product.stock_status == 'out_of_stock' %}danger{% elif product.stock_status == 'low_stock' %}warning{% else %}success{% endif %}">
+                            {{ product.current_stock }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Información Adicional</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Creado:</strong> {{ product.created_at|date:"d/m/Y H:i" }}</p>
+                <p><strong>Actualizado:</strong> {{ product.updated_at|date:"d/m/Y H:i" }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

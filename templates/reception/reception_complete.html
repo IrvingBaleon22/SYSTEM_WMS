@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block title %}Completar Recepción - WMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-check2-circle"></i> Completar Recepción
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="lead">¿Está seguro de que desea completar la recepción <strong>{{ object.reception_number }}</strong>?</p>
+                    
+                    <div class="alert alert-warning">
+                        <i class="bi bi-warning"></i> 
+                        Una vez completada, la recepción no podrá ser modificada y los productos serán agregados al inventario.
+                    </div>
+                    
+                    <dl class="row mt-4">
+                        <dt class="col-sm-3">Recepción Número:</dt>
+                        <dd class="col-sm-9"><strong>{{ object.reception_number }}</strong></dd>
+                        
+                        <dt class="col-sm-3">Proveedor:</dt>
+                        <dd class="col-sm-9">{{ object.supplier.name }}</dd>
+                        
+                        <dt class="col-sm-3">Almacén:</dt>
+                        <dd class="col-sm-9">{{ object.warehouse.name }}</dd>
+                        
+                        <dt class="col-sm-3">Fecha Esperada:</dt>
+                        <dd class="col-sm-9">{{ object.expected_date }}</dd>
+                        
+                        <dt class="col-sm-3">Fecha Real:</dt>
+                        <dd class="col-sm-9">{{ object.actual_date|default:"-" }}</dd>
+                        
+                        <dt class="col-sm-3">Estado Actual:</dt>
+                        <dd class="col-sm-9">
+                            <span class="badge bg-info">{{ object.get_status_display }}</span>
+                        </dd>
+                    </dl>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="notes" class="form-label">Notas</label>
+                            <textarea class="form-control" id="notes" name="notes" rows="3" 
+                                    placeholder="Observaciones finales de la recepción"></textarea>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-check-lg"></i> Completar Recepción
+                            </button>
+                            <a href="{% url 'reception:reception_detail' object.pk %}" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> Cancelar
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

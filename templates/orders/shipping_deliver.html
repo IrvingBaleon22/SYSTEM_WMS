@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block title %}Entregar Envío - WMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-check2-circle"></i> Completar Entrega
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="lead">¿Está seguro de que desea marcar como entregado el envío <strong>{{ object.shipping_number }}</strong>?</p>
+                    
+                    <div class="alert alert-success">
+                        <i class="bi bi-success"></i> 
+                        Una vez completado, el envío se marcará como entregado.
+                    </div>
+                    
+                    <dl class="row mt-4">
+                        <dt class="col-sm-3">Envío Número:</dt>
+                        <dd class="col-sm-9"><strong>{{ object.shipping_number }}</strong></dd>
+                        
+                        <dt class="col-sm-3">Orden de Venta:</dt>
+                        <dd class="col-sm-9">{{ object.sales_order.order_number }}</dd>
+                        
+                        <dt class="col-sm-3">Transportista:</dt>
+                        <dd class="col-sm-9">{{ object.carrier.name|default:"-" }}</dd>
+                        
+                        <dt class="col-sm-3">Número de Seguimiento:</dt>
+                        <dd class="col-sm-9">{{ object.tracking_number|default:"-" }}</dd>
+                        
+                        <dt class="col-sm-3">Estado Actual:</dt>
+                        <dd class="col-sm-9">
+                            <span class="badge bg-info">{{ object.get_status_display }}</span>
+                        </dd>
+                    </dl>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="delivery_date" class="form-label">Fecha de Entrega</label>
+                            <input type="date" class="form-control" id="delivery_date" name="delivery_date" 
+value="{{ object.delivery_date|default_if_none:''|date:'Y-m-d' }}">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="recipient_name" class="form-label">Nombre del Receptor</label>
+                            <input type="text" class="form-control" id="recipient_name" name="recipient_name" 
+                                   value="{{ object.recipient_name }}">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="recipient_phone" class="form-label">Teléfono del Receptor</label>
+                            <input type="text" class="form-control" id="recipient_phone" name="recipient_phone" 
+                                   value="{{ object.recipient_phone|default:"" }}">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="notes" class="form-label">Notas</label>
+                            <textarea class="form-control" id="notes" name="notes" rows="3" 
+                                    placeholder="Observaciones de la entrega"></textarea>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-check-lg"></i> Confirmar Entrega
+                            </button>
+                            <a href="{% url 'orders:shipping_detail' object.pk %}" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> Cancelar
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

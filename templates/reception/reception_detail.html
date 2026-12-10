@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Detalle de Recepción{% endblock %}
+
+{% block page_actions %}
+<a href="{% url 'reception:reception_update' reception.pk %}" class="btn btn-warning">
+    <i class="bi bi-pencil"></i> Editar
+</a>
+<a href="{% url 'reception:reception_list' %}" class="btn btn-secondary">
+    <i class="bi bi-arrow-left"></i> Volver
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-3">
+            <div class="card-header">
+                <h5 class="mb-0">{{ reception.reception_number }}</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Proveedor:</strong> {{ reception.supplier.name }}
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Almacén:</strong> {{ reception.warehouse.name }}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Fecha Esperada:</strong> {{ reception.expected_date|date:"d/m/Y" }}
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Estado:</strong>
+                        <span class="badge bg-{% if reception.status == 'completed' %}success{% elif reception.status == 'cancelled' %}danger{% else %}warning{% endif %}">
+                            {{ reception.get_status_display }}
+                        </span>
+                    </div>
+                </div>
+                {% if reception.actual_date %}
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Fecha Real:</strong> {{ reception.actual_date|date:"d/m/Y H:i" }}
+                    </div>
+                </div>
+                {% endif %}
+                <div class="row mb-3">
+                    <div class="col-md-12">
+                        <strong>Notas:</strong>
+                        <p>{{ reception.notes|default:"Sin notas" }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Líneas de Recepción</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Esperado</th>
+                            <th>Recibido</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for line in reception.lines.all %}
+                        <tr>
+                            <td>{{ line.product.name }}</td>
+                            <td>{{ line.expected_quantity }}</td>
+                            <td>{{ line.received_quantity }}</td>
+                            <td>
+                                <span class="badge bg-{% if line.status == 'complete' %}success{% elif line.status == 'rejected' %}danger{% else %}warning{% endif %}">
+                                    {{ line.get_status_display }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted">No hay líneas</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,484 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block page_title %}<i class="bi bi-speedometer2"></i> Dashboard{% endblock %}
+
+{% block content %}
+<!-- Quick Actions - Separado y limpio -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="quick-actions-wrapper p-3 rounded-3" style="background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%); border: 1px solid var(--border-color);">
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-lightning-charge-fill text-primary"></i>
+                    <span class="fw-semibold text-dark">Acciones Rápidas</span>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{% url 'inventory:product_create' %}" class="btn btn-sm btn-primary">
+                        <i class="bi bi-plus-lg me-1"></i> Nuevo Producto
+                    </a>
+                    <a href="{% url 'orders:sales_order_create' %}" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-cart-plus me-1"></i> Nuevo Pedido
+                    </a>
+                    <a href="{% url 'inventory:stock_list' %}" class="btn btn-sm btn-outline-secondary">
+                        <i class="bi bi-stack me-1"></i> Ver Stock
+                    </a>
+                    <a href="{% url 'inventory:low_stock_report' %}" class="btn btn-sm btn-outline-warning">
+                        <i class="bi bi-exclamation-triangle me-1"></i> Stock Bajo
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- KPI Cards - Grid espacioso -->
+<div class="row g-4 mb-4">
+    <!-- Total Productos -->
+    <div class="col-md-6 col-xl-3">
+        <div class="card kpi-card h-100 border-0 shadow-sm" style="border-left: 4px solid #4f46e5 !important;">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="text-muted mb-1 small text-uppercase fw-semibold" style="font-size: 0.7rem;">Total Productos</p>
+                        <h2 class="fw-bold mb-1" style="color: #1e293b;">{{ total_products }}</h2>
+                        <span class="badge" style="background: #e0e7ff; color: #4f46e5;">
+                            <i class="bi bi-check-circle me-1"></i> Activos
+                        </span>
+                    </div>
+                    <div class="kpi-icon-large d-flex align-items-center justify-content-center" 
+                         style="width: 56px; height: 56px; background: linear-gradient(135deg, #4f46e5 0%, #818cf8 100%); border-radius: 12px;">
+                        <i class="bi bi-box-seam fs-4 text-white"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recepciones Hoy -->
+    <div class="col-md-6 col-xl-3">
+        <div class="card kpi-card h-100 border-0 shadow-sm" style="border-left: 4px solid #10b981 !important;">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="text-muted mb-1 small text-uppercase fw-semibold" style="font-size: 0.7rem;">Recepciones Hoy</p>
+                        <h2 class="fw-bold mb-1" style="color: #1e293b;">{{ total_receptions_today }}</h2>
+                        <span class="badge" style="background: #d1fae5; color: #10b981;">
+                            <i class="bi bi-calendar-check me-1"></i> Hoy
+                        </span>
+                    </div>
+                    <div class="kpi-icon-large d-flex align-items-center justify-content-center" 
+                         style="width: 56px; height: 56px; background: linear-gradient(135deg, #10b981 0%, #34d399 100%); border-radius: 12px;">
+                        <i class="bi bi-inbox fs-4 text-white"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Pedidos Hoy -->
+    <div class="col-md-6 col-xl-3">
+        <div class="card kpi-card h-100 border-0 shadow-sm" style="border-left: 4px solid #06b6d4 !important;">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="text-muted mb-1 small text-uppercase fw-semibold" style="font-size: 0.7rem;">Pedidos Hoy</p>
+                        <h2 class="fw-bold mb-1" style="color: #1e293b;">{{ total_orders_today }}</h2>
+                        <span class="badge" style="background: #cffafe; color: #06b6d4;">
+                            <i class="bi bi-calendar-check me-1"></i> Hoy
+                        </span>
+                    </div>
+                    <div class="kpi-icon-large d-flex align-items-center justify-content-center" 
+                         style="width: 56px; height: 56px; background: linear-gradient(135deg, #06b6d4 0%, #22d3ee 100%); border-radius: 12px;">
+                        <i class="bi bi-cart fs-4 text-white"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Stock Bajo -->
+    <div class="col-md-6 col-xl-3">
+        <div class="card kpi-card h-100 border-0 shadow-sm" style="border-left: 4px solid #f59e0b !important;">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="text-muted mb-1 small text-uppercase fw-semibold" style="font-size: 0.7rem;">Stock Bajo</p>
+                        <h2 class="fw-bold mb-1" style="color: #1e293b;">{{ low_stock_count }}</h2>
+                        <span class="badge" style="background: #fef3c7; color: #f59e0b;">
+                            <i class="bi bi-exclamation-triangle me-1"></i> Requiere atención
+                        </span>
+                    </div>
+                    <div class="kpi-icon-large d-flex align-items-center justify-content-center" 
+                         style="width: 56px; height: 56px; background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%); border-radius: 12px;">
+                        <i class="bi bi-exclamation-triangle fs-4 text-white"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Section - Dos columnas separadas -->
+<div class="row g-4 mb-4">
+    <!-- Movimientos Chart -->
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-0 py-3">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-graph-up-arrow text-primary"></i>
+                    <h5 class="mb-0 fw-semibold">Movimientos de Inventario</h5>
+                </div>
+            </div>
+            <div class="card-body">
+                <div style="height: 300px;">
+                    <canvas id="movementsChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Orders Chart -->
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-0 py-3">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-pie-chart-fill text-info"></i>
+                    <h5 class="mb-0 fw-semibold">Estado de Pedidos</h5>
+                </div>
+            </div>
+            <div class="card-body d-flex align-items-center justify-content-center">
+                <div style="height: 280px; width: 100%;">
+                    <canvas id="ordersChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Data Tables Section - Separados por paneles -->
+<div class="row g-4">
+    <!-- Movimientos Recientes -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-arrow-left-right text-success"></i>
+                    <h5 class="mb-0 fw-semibold">Últimos Movimientos</h5>
+                </div>
+                <a href="{% url 'reports:movement_report' %}" class="btn btn-sm btn-outline-primary">
+                    Ver todos <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0" style="font-size: 0.875rem;">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="px-3 py-2">Producto</th>
+                                <th class="px-3 py-2">Tipo</th>
+                                <th class="px-3 py-2">Cantidad</th>
+                                <th class="px-3 py-2">Fecha</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for movement in recent_movements %}
+                            <tr>
+                                <td class="px-3 py-2">
+                                    <div class="fw-semibold">{{ movement.product.name|truncatechars:18 }}</div>
+                                    <small class="text-muted">{{ movement.product.sku }}</small>
+                                </td>
+                                <td class="px-3 py-2">
+                                    {% if movement.movement_type == 'in' %}
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                        <i class="bi bi-arrow-down me-1"></i> Entrada
+                                    </span>
+                                    {% elif movement.movement_type == 'out' %}
+                                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                                        <i class="bi bi-arrow-up me-1"></i> Salida
+                                    </span>
+                                    {% elif movement.movement_type == 'transfer' %}
+                                    <span class="badge bg-info-subtle text-info border border-info-subtle">
+                                        <i class="bi bi-arrow-left-right me-1"></i> Transfer
+                                    </span>
+                                    {% else %}
+                                    <span class="badge bg-warning-subtle text-warning border border-warning-subtle">
+                                        <i class="bi bi-pencil me-1"></i> Ajuste
+                                    </span>
+                                    {% endif %}
+                                </td>
+                                <td class="px-3 py-2 fw-semibold">{{ movement.quantity|floatformat:0 }}</td>
+                                <td class="px-3 py-2">
+                                    <small class="text-dark">{{ movement.created_at|date:"d/m" }}</small>
+                                    <br><small class="text-muted">{{ movement.created_at|date:"H:i" }}</small>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center py-4">
+                                    <i class="bi bi-inbox text-muted fs-4 mb-2 d-block"></i>
+                                    <p class="text-muted mb-0">No hay movimientos recientes</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recepciones Recientes -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-inbox text-warning"></i>
+                    <h5 class="mb-0 fw-semibold">Últimas Recepciones</h5>
+                </div>
+                <a href="{% url 'reception:reception_list' %}" class="btn btn-sm btn-outline-primary">
+                    Ver todos <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0" style="font-size: 0.875rem;">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="px-3 py-2">Número</th>
+                                <th class="px-3 py-2">Proveedor</th>
+                                <th class="px-3 py-2">Estado</th>
+                                <th class="px-3 py-2">Fecha</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for reception in recent_receptions %}
+                            <tr>
+                                <td class="px-3 py-2">
+                                    <a href="{% url 'reception:reception_detail' reception.pk %}" class="text-primary fw-semibold text-decoration-none">
+                                        {{ reception.reception_number }}
+                                    </a>
+                                </td>
+                                <td class="px-3 py-2">{{ reception.supplier.name|truncatechars:20 }}</td>
+                                <td class="px-3 py-2">
+                                    {% if reception.status == 'completed' %}
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle">Completado</span>
+                                    {% elif reception.status == 'in_progress' %}
+                                    <span class="badge bg-info-subtle text-info border border-info-subtle">En Proceso</span>
+                                    {% elif reception.status == 'pending' %}
+                                    <span class="badge bg-warning-subtle text-warning border border-warning-subtle">Pendiente</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">{{ reception.get_status_display }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="px-3 py-2">
+                                    <small class="text-dark">{{ reception.created_at|date:"d/m" }}</small>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center py-4">
+                                    <i class="bi bi-inbox text-muted fs-4 mb-2 d-block"></i>
+                                    <p class="text-muted mb-0">No hay recepciones recientes</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Pedidos Recientes - Panel completo separado -->
+<div class="row g-4 mt-2">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-journal-text text-primary"></i>
+                    <h5 class="mb-0 fw-semibold">Últimos Pedidos</h5>
+                </div>
+                <a href="{% url 'orders:sales_order_list' %}" class="btn btn-sm btn-outline-primary">
+                    Ver todos <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0" style="font-size: 0.875rem;">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="px-3 py-2">Número</th>
+                                <th class="px-3 py-2">Cliente</th>
+                                <th class="px-3 py-2">Fecha</th>
+                                <th class="px-3 py-2">Total</th>
+                                <th class="px-3 py-2">Estado</th>
+                                <th class="px-3 py-2 text-center">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in recent_orders %}
+                            <tr>
+                                <td class="px-3 py-2">
+                                    <a href="{% url 'orders:sales_order_detail' order.pk %}" class="text-primary fw-semibold text-decoration-none">
+                                        {{ order.order_number }}
+                                    </a>
+                                </td>
+                                <td class="px-3 py-2">{{ order.customer.name|truncatechars:25 }}</td>
+                                <td class="px-3 py-2">{{ order.order_date|date:"d/m/Y" }}</td>
+                                <td class="px-3 py-2 fw-bold">S/ {{ order.total_amount|floatformat:2 }}</td>
+                                <td class="px-3 py-2">
+                                    {% if order.status == 'completed' %}
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle">Completado</span>
+                                    {% elif order.status == 'pending' %}
+                                    <span class="badge bg-warning-subtle text-warning border border-warning-subtle">Pendiente</span>
+                                    {% elif order.status == 'processing' %}
+                                    <span class="badge bg-info-subtle text-info border border-info-subtle">Procesando</span>
+                                    {% elif order.status == 'shipped' %}
+                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle">Enviado</span>
+                                    {% elif order.status == 'cancelled' %}
+                                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Cancelado</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">{{ order.get_status_display }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="px-3 py-2 text-center">
+                                    <a href="{% url 'orders:sales_order_detail' order.pk %}" 
+                                       class="btn btn-sm btn-outline-primary" 
+                                       title="Ver detalle">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center py-4">
+                                    <i class="bi bi-inbox text-muted fs-4 mb-2 d-block"></i>
+                                    <p class="text-muted mb-0">No hay pedidos recientes</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Movements Chart - Diseño mejorado
+    const movementsCtx = document.getElementById('movementsChart').getContext('2d');
+    const movementLabels = JSON.parse('{{ movement_labels|safe }}');
+    const movementEntries = JSON.parse('{{ movement_entries|safe }}');
+    const movementExits = JSON.parse('{{ movement_exits|safe }}');
+    
+    new Chart(movementsCtx, {
+        type: 'line',
+        data: {
+            labels: movementLabels,
+            datasets: [{
+                label: 'Entradas',
+                data: movementEntries,
+                borderColor: '#10b981',
+                backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                fill: true,
+                tension: 0.4,
+                borderWidth: 2,
+                pointRadius: 3,
+                pointHoverRadius: 5
+            }, {
+                label: 'Salidas',
+                data: movementExits,
+                borderColor: '#ef4444',
+                backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                fill: true,
+                tension: 0.4,
+                borderWidth: 2,
+                pointRadius: 3,
+                pointHoverRadius: 5
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: {
+                intersect: false,
+                mode: 'index'
+            },
+            plugins: {
+                legend: {
+                    position: 'top',
+                    labels: {
+                        usePointStyle: true,
+                        padding: 20
+                    }
+                }
+            },
+            scales: {
+                y: { 
+                    beginAtZero: true,
+                    grid: {
+                        color: '#f1f5f9'
+                    }
+                },
+                x: { 
+                    grid: { 
+                        display: false 
+                    }
+                }
+            }
+        }
+    });
+    
+    // Orders Status Chart - Diseño mejorado
+    const ordersCtx = document.getElementById('ordersChart').getContext('2d');
+    const orderStatusLabels = JSON.parse('{{ order_status_labels|safe }}');
+    const orderStatusCounts = JSON.parse('{{ order_status_counts|safe }}');
+    
+    new Chart(ordersCtx, {
+        type: 'doughnut',
+        data: {
+            labels: orderStatusLabels,
+            datasets: [{
+                data: orderStatusCounts,
+                backgroundColor: [
+                    '#f59e0b',
+                    '#06b6d4', 
+                    '#4f46e5',
+                    '#10b981',
+                    '#ef4444',
+                    '#8b5cf6',
+                    '#ec4899',
+                    '#6366f1'
+                ],
+                borderWidth: 2,
+                borderColor: '#ffffff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        usePointStyle: true,
+                        padding: 15,
+                        font: {
+                            size: 11
+                        }
+                    }
+                }
+            },
+            cutout: '65%'
+        }
+    });
+});
+</script>
+{% endblock %}
+

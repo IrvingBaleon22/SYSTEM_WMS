@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Zonas{% endblock %}
+
+{% block page_actions %}
+<a href="{% url 'locations:zone_create' %}" class="btn btn-primary">
+    <i class="bi bi-plus-circle"></i> Nueva Zona
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Almacén</th>
+                        <th>Nombre</th>
+                        <th>Tipo</th>
+                        <th>Descripción</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for zone in zones %}
+                    <tr>
+                        <td>{{ zone.warehouse.name }}</td>
+                        <td>{{ zone.name }}</td>
+                        <td>{{ zone.get_zone_type_display }}</td>
+                        <td>{{ zone.description|truncatewords:2|default:"-" }}</td>
+                        <td>
+                            {% if zone.is_active %}
+                            <span class="badge bg-success">Activo</span>
+                            {% else %}
+                            <span class="badge bg-secondary">Inactivo</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'locations:zone_update' zone.pk %}" class="btn btn-sm btn-warning">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a href="{% url 'locations:zone_delete' zone.pk %}" class="btn btn-sm btn-danger">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted">No hay zonas registradas</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

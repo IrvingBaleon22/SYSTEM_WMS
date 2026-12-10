@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+
+{% block title %}Escanear Productos - Recepción - WMS{% endblock %}
+
+{% block extra_css %}
+<style>
+    #scanner-container {
+        width: 100%;
+        max-width: 500px;
+        margin: 0 auto;
+        position: relative;
+    }
+    #scanner-video {
+        width: 100%;
+        border: 2px solid #dee2e6;
+        border-radius: 8px;
+    }
+    .scan-result {
+        margin-top: 20px;
+        padding: 15px;
+        border-radius: 8px;
+    }
+    .scan-success {
+        background-color: #d1e7dd;
+        border: 1px solid #badbcc;
+    }
+    .scan-error {
+        background-color: #f8d7da;
+        border: 1px solid #f5c6cb;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="bi bi-upc-scan"></i> Escanear Productos</h1>
+        <a href="{% url 'reception:reception_detail' reception.pk %}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Volver a Recepción
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Escáner de Código de Barras</h5>
+                </div>
+                <div class="card-body">
+                    <div id="scanner-container">
+                        <video id="scanner-video" autoplay playsinline></video>
+                    </div>
+                    
+                    <div class="mt-3">
+                        <label for="manual-barcode" class="form-label">O ingrese el código manualmente:</label>
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="manual-barcode" 
+                                   placeholder="Código de barras o QR">
+                            <button class="btn btn-primary" type="button" id="search-btn">
+                                <i class="bi bi-search"></i> Buscar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Productos de la Recepción</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Producto</th>
+                                    <th>Esperado</th>
+                                    <th>Recibido</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for line in reception.lines.all %}
+                                <tr>
+                                    <td>{{ line.product.name }}</td>
+                                    <td>{{ line.expected_quantity }}</td>
+                                    <td>{{ line.received_quantity }}</td>
+                                    <td>
+                                        {% if line.status == 'complete' %}
+                                        <span class="badge bg-success">Completo</span>
+                                        {% elif line.status == 'partial' %}
+                                        <span class="badge bg-warning">Parcial</span>
+                                        {% else %}
+                                        <span class="badge bg-secondary">Pendiente</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center">No hay productos en esta recepción</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5 class="mb-0">Resultado del Escaneo</h5>
+                </div>
+                <div class="card-body">
+                    <div id="scan-result"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+    // Manual barcode search
+    document.getElementById('search-btn').addEventListener('click', function() {
+        const barcode = document.getElementById('manual-barcode').value;
+        if (barcode) {
+            // TODO: Implementar búsqueda de producto
+            console.log('Buscando:', barcode);
+        }
+    });
+    
+    // Enter key for manual search
+    document.getElementById('manual-barcode').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            document.getElementById('search-btn').click();
+        }
+    });
+</script>
+{% endblock %}
+{% endblock %}
+

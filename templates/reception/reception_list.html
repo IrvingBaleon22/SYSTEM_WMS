@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Recepciones{% endblock %}
+
+{% block page_header %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="mb-0"><i class="bi bi-box-arrow-in-down"></i> Recepciones</h4>
+    </div>
+    <div>
+        {% block page_actions %}
+        <a href="{% url 'reception:reception_create' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Nueva Recepción
+        </a>
+        {% endblock %}
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-body">
+        <form method="get" class="row g-3 mb-4">
+            <div class="col-md-3">
+                <input type="text" name="search" class="form-control" placeholder="Buscar número" value="{{ request.GET.search }}">
+            </div>
+            <div class="col-md-3">
+                <select name="status" class="form-select">
+                    <option value="">Todos los estados</option>
+                    <option value="pending" {% if request.GET.status == 'pending' %}selected{% endif %}>Pendiente</option>
+                    <option value="in_progress" {% if request.GET.status == 'in_progress' %}selected{% endif %}>En Proceso</option>
+                    <option value="completed" {% if request.GET.status == 'completed' %}selected{% endif %}>Completada</option>
+                    <option value="cancelled" {% if request.GET.status == 'cancelled' %}selected{% endif %}>Cancelada</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-secondary w-100">Buscar</button>
+            </div>
+        </form>
+        
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Número</th>
+                        <th>Proveedor</th>
+                        <th>Almacén</th>
+                        <th>Fecha Esperada</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reception in receptions %}
+                    <tr>
+                        <td>{{ reception.reception_number }}</td>
+                        <td>{{ reception.supplier.name }}</td>
+                        <td>{{ reception.warehouse.name }}</td>
+                        <td>{{ reception.expected_date|date:"d/m/Y" }}</td>
+                        <td>
+                            <span class="badge bg-{% if reception.status == 'completed' %}success{% elif reception.status == 'cancelled' %}danger{% elif reception.status == 'in_progress' %}info{% else %}warning{% endif %}">
+                                {{ reception.get_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="{% url 'reception:reception_detail' reception.pk %}" class="btn btn-sm btn-info">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a href="{% url 'reception:reception_update' reception.pk %}" class="btn btn-sm btn-warning">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted">No hay recepciones</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

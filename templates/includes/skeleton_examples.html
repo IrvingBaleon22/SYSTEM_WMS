@@ -1,0 +1,129 @@
+{% comment %}
+    Ejemplo de Skeleton Loaders para estados de carga
+    Copia este código en tus páginas para mostrar estados de carga mientras cargan datos
+{% endcomment %}
+
+<!-- Ejemplo 1: Skeleton para tabla -->
+<table class="table">
+    <thead>
+        <tr>
+            <th>Columna 1</th>
+            <th>Columna 2</th>
+            <th>Columna 3</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% comment %} Mostrar skeletons mientras carga {% endcomment %}
+        {% if loading %}
+        <tr>
+            <td><div class="skeleton skeleton-text"></div></td>
+            <td><div class="skeleton skeleton-text"></div></td>
+            <td><div class="skeleton skeleton-text"></div></td>
+        </tr>
+        <tr>
+            <td><div class="skeleton skeleton-text"></div></td>
+            <td><div class="skeleton skeleton-text"></div></td>
+            <td><div class="skeleton skeleton-text"></div></td>
+        </tr>
+        <tr>
+            <td><div class="skeleton skeleton-text"></div></td>
+            <td><div class="skeleton skeleton-text"></div></td>
+            <td><div class="skeleton skeleton-text"></div></td>
+        </tr>
+        {% else %}
+        <!-- Tu contenido real aquí -->
+        {% endif %}
+    </tbody>
+</table>
+
+<!-- Ejemplo 2: Skeleton para tarjetas KPI -->
+<div class="row">
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body">
+                <div class="skeleton skeleton-text" style="width: 60%;"></div>
+                <div class="skeleton skeleton-text" style="width: 40%; margin-top: 10px;"></div>
+                <div class="skeleton skeleton-text-sm" style="width: 80%; margin-top: 15px;"></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body">
+                <div class="skeleton skeleton-text" style="width: 60%;"></div>
+                <div class="skeleton skeleton-text" style="width: 40%; margin-top: 10px;"></div>
+                <div class="skeleton skeleton-text-sm" style="width: 80%; margin-top: 15px;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Ejemplo 3: Skeleton para lista de productos -->
+<div class="row">
+    {% if loading %}
+    {% for i in "1234" %}
+    <div class="col-md-3">
+        <div class="card">
+            <div class="skeleton" style="height: 150px;"></div>
+            <div class="card-body">
+                <div class="skeleton skeleton-text"></div>
+                <div class="skeleton skeleton-text-sm"></div>
+                <div class="skeleton skeleton-text" style="width: 60%; margin-top: 10px;"></div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <!-- Tu contenido real aquí -->
+    {% endif %}
+</div>
+
+{% comment %}
+===============================================
+CÓMO USAR LOS TOAST NOTIFICATIONS
+===============================================
+
+Desde cualquier template o JavaScript:
+
+1. Función showToast genérica:
+   showToast('success', 'Título', 'Mensaje');
+   showToast('error', 'Título', 'Mensaje');
+   showToast('warning', 'Título', 'Mensaje');
+   showToast('info', 'Título', 'Mensaje');
+
+2. Funciones específicas:
+   showSuccessToast('Título', 'Mensaje');
+   showErrorToast('Título', 'Mensaje');
+   showWarningToast('Título', 'Mensaje');
+   showInfoToast('Título', 'Mensaje');
+
+3. Con duración personalizada (milisegundos):
+   showToast('success', 'Título', 'Mensaje', 3000);
+
+4. Desde Python/Django (en views):
+   Para usar toast desde el backend, puedes pasar un mensaje
+   en el contexto y mostrarlo con JavaScript:
+   
+   En views.py:
+   messages.success(request, 'Producto creado exitosamente')
+   
+   En el template, los mensajes se muestran automáticamente
+   como alerts. También puedes convertir a toast con JS.
+{% endcomment %}
+
+{% comment %}
+===============================================
+EJEMPLO DE CÓMO IMPLEMENTAR QUICK ACTIONS
+===============================================
+
+<div class="quick-actions-container mb-4">
+    <h6 class="text-muted mb-3"><i class="bi bi-lightning"></i> Acciones Rápidas</h6>
+    <div class="quick-actions">
+        <a href="{% url 'app:name' %}" class="quick-action-btn">
+            <i class="bi bi-icon"></i> Texto
+        </a>
+        <!-- Agrega más botones según sea necesario -->
+    </div>
+</div>
+{% endcomment %}
+

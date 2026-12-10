@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Nuevo Movimiento{% endblock %}
+
+{% block page_actions %}
+<a href="{% url 'inventory:movement_list' %}" class="btn btn-secondary">
+    <i class="bi bi-arrow-left"></i> Volver
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-body">
+        <form method="post" class="row g-3">
+            {% csrf_token %}
+            
+            <div class="col-md-6">
+                <label for="id_product" class="form-label">Producto *</label>
+                <select name="product" class="form-select" id="id_product" required>
+                    <option value="">Seleccionar...</option>
+                    {% for product in form.product.field.queryset %}
+                    <option value="{{ product.id }}">{{ product.sku }} - {{ product.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="col-md-6">
+                <label for="id_movement_type" class="form-label">Tipo de Movimiento *</label>
+                <select name="movement_type" class="form-select" id="id_movement_type" required>
+                    <option value="">Seleccionar...</option>
+                    <option value="in">Entrada</option>
+                    <option value="out">Salida</option>
+                    <option value="adjustment">Ajuste</option>
+                    <option value="transfer">Transferencia</option>
+                    <option value="return">Devolución</option>
+                </select>
+            </div>
+            
+            <div class="col-md-6">
+                <label for="id_quantity" class="form-label">Cantidad *</label>
+                <input type="number" name="quantity" class="form-control" id="id_quantity" step="0.001" min="0" required>
+            </div>
+            
+            <div class="col-md-6">
+                <label for="id_from_location" class="form-label">Ubicación Origen</label>
+                <select name="from_location" class="form-select" id="id_from_location">
+                    <option value="">Seleccionar...</option>
+                </select>
+            </div>
+            
+            <div class="col-md-6">
+                <label for="id_to_location" class="form-label">Ubicación Destino</label>
+                <select name="to_location" class="form-select" id="id_to_location">
+                    <option value="">Seleccionar...</option>
+                </select>
+            </div>
+            
+            <div class="col-md-6">
+                <label for="id_reference" class="form-label">Referencia</label>
+                <input type="text" name="reference" class="form-control" id="id_reference">
+            </div>
+            
+            <div class="col-md-12">
+                <label for="id_notes" class="form-label">Notas</label>
+                <textarea name="notes" class="form-control" id="id_notes" rows="3"></textarea>
+            </div>
+            
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save"></i> Guardar
+                </button>
+                <a href="{% url 'inventory:movement_list' %}" class="btn btn-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+

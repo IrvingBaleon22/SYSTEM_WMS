@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+
+{% block page_header %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="mb-0"><i class="bi bi-clipboard-data"></i> Stock</h4>
+    </div>
+    <div>
+        {% block page_actions %}
+        <a href="{% url 'inventory:stock_adjust' %}" class="btn btn-primary">
+            <i class="bi bi-sliders"></i> Ajustar Stock
+        </a>
+        {% endblock %}
+    </div>
+</div>
+{% endblock %}
+
+{% block breadcrumb_items %}
+<li class="breadcrumb-item"><a href="{% url 'inventory:product_list' %}">Inventario</a></li>
+<li class="breadcrumb-item active">Stock</li>
+{% endblock %}
+
+{% block content %}
+<!-- Filters Card -->
+<div class="card mb-4 animate-fade-in">
+    <div class="card-header-custom">
+        <h5><i class="bi bi-funnel"></i> Filtros de Búsqueda</h5>
+    </div>
+    <div class="card-body-custom">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">
+                    <i class="bi bi-search"></i> Buscar
+                </label>
+                <input type="text" name="search" class="form-control" 
+                       placeholder="SKU o nombre del producto" 
+                       value="{{ request.GET.search|default:'' }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">
+                    <i class="bi bi-geo-alt"></i> Ubicación
+                </label>
+                <select name="location" class="form-select">
+                    <option value="">Todas las ubicaciones</option>
+                    {% for location in locations %}
+                    <option value="{{ location.id }}" {% if request.GET.location == location.id|stringformat:"s" %}selected{% endif %}>
+                        {{ location.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-search"></i> Buscar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Stock Table Card -->
+<div class="card animate-fade-in">
+    <div class="card-header-custom">
+        <h5><i class="bi bi-clipboard-data"></i> Inventario por Ubicación</h5>
+        <span class="badge bg-secondary">{{ stocks|length }} registros</span>
+    </div>
+    <div class="card-body-custom p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th><i class="bi bi-box"></i> Producto</th>
+                        <th><i class="bi bi-geo-alt"></i> Ubicación</th>
+                        <th><i class="bi bi-box-seam"></i> Cantidad</th>
+                        <th><i class="bi bi-bookmark"></i> Reservado</th>
+                        <th><i class="bi bi-check2-circle"></i> Disponible</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for stock in stocks %}
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">{{ stock.product.name }}</div>
+                            <small class="text-muted">{{ stock.product.sku }}</small>
+                        </td>
+                        <td>
+                            <i class="bi bi-building me-1"></i>{{ stock.location.name }}
+                        </td>
+                        <td>
+                            <strong class="text-primary">{{ stock.quantity|floatformat:0 }}</strong>
+                        </td>
+                        <td>
+                            <span class="text-warning">{{ stock.reserved_quantity|floatformat:0 }}</span>
+                        </td>
+                        <td>
+                            {% if stock.available_quantity > 0 %}
+                            <strong class="text-success">{{ stock.available_quantity|floatformat:0 }}</strong>
+                            {% else %}
+                            <strong class="text-danger">{{ stock.available_quantity|floatformat:0 }}</strong>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5">
+                            <div class="empty-state py-5">
+                                <i class="bi bi-clipboard-data fs-1 text-muted"></i>
+                                <h5 class="mt-3">No hay registros de stock</h5>
+                                <p class="text-muted">No se encontró stock con los filtros aplicados</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Pagination -->
+{% if page_obj.has_other_pages %}
+<div class="d-flex justify-content-between align-items-center mt-4">
+    <div class="text-muted">
+        Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+    </div>
+    <nav>
+        <ul class="pagination mb-0">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">
+                    <i class="bi bi-chevron-left"></i> Anterior
+                </a>
+            </li>
+            {% endif %}
+            
+            <li class="page-item active">
+                <span class="page-link">{{ page_obj.number }}</span>
+            </li>
+            
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}">
+                    Siguiente <i class="bi bi-chevron-right"></i>
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+</div>
+{% endif %}
+{% endblock %}
+
